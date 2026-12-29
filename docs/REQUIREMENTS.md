@@ -94,7 +94,7 @@ profile + settings stored in NVS, so the GitHub auto-update serves both.
 - Divider design: GM5539 is 50–100 kΩ at 10 lux and ~1 MΩ dark, so
   a 10 kΩ fixed resistor to 3.3 V gives a usable ADC swing; confirm
   against measured values in the classroom. Which ADC1 pin is free
-  given the HUB75 pinout (GPIO 4–18 largely used)?
+  given the HUB75 pinout (GPIO 4–18 largely used)? 3 and 10 available.
 - Placement: sensor must face the room, shielded from the panel's own
   glow, or brightness will chase its own tail. Smoothing/hysteresis
   so passing shadows do not pump the brightness.
@@ -107,17 +107,16 @@ profile + settings stored in NVS, so the GitHub auto-update serves both.
 - Mechanism: GitHub Releases asset (`firmware.bin`) + version check
   against the release tag; HTTPS with certificate validation.
   Version embedded at build time, shown in settings and on boot.
-- One binary for both clocks (profile in NVS) vs. two assets.
+- One binary for both clocks (profile in NVS)
 - When: daily check at what time — avoid updating mid-class;
-  2 a.m. check-and-apply, or check daily and apply at next boot?
-  Work clock is dim/off-hours then; home clock may be in the living
-  room. Panel shows UPDATING progress (already in demo OTA code).
+  2 a.m. check-and-apply.
 - Failure handling: bad download, power loss mid-flash (dual OTA
   partitions + rollback cover this), GitHub unreachable — retry next
   day, never brick. Manual "check now" in settings. Keep the
-  ArduinoOTA path as a bench fallback.
+  ArduinoOTA path as a bench fallback. This is from AP mode?
 - Release process: who builds and uploads the binary, version
-  numbering scheme.
+  numbering scheme.  I build locally and push.  I need instruction
+  on numbering scheme.
 
 ### Settings menu contents (proposed)
 Profile (work/home), brightness + override, dim schedule, SOD/EOD
@@ -133,8 +132,7 @@ uptime), restart, factory reset, scene preview.
   last sync; AP settings stay available on the work clock.
 - Long-run stability: no memory leaks in the web server, millis()
   rollover (~49 days) handled.
-- Second panel still to be proven out before it becomes the home
-  clock.
+- Second panel proven.  All hardware present for second deployment.
 
 ## Decisions (2026-12-29, Greg)
 
@@ -145,6 +143,8 @@ uptime), restart, factory reset, scene preview.
 - **No WiFi / no NTP fallback:** keep showing current time from last
   sync, unsynced, for up to 24 hours. After 24 hours without sync,
   flashing 12:00 like an old-school clock after a power failure.
+- **No WiFi / no NTP on power up:** After appropriate retry time,
+  flash 12:00.  All cutscenes available at approximate 15 min intervals.
 - **School WiFi:** 2.4 GHz, open student network, no security. No
   Enterprise/captive-portal handling needed for the work clock.
 - **Silent AP timeout:** 10 minutes after boot, then AP closes.
@@ -168,5 +168,7 @@ uptime), restart, factory reset, scene preview.
   daylight through windows with lights off still knocks brightness
   back.
 - **Dimming window (work):** starts at EOD, Friday 12:00 p.m.,
-  through SOD Monday 8:00 a.m. (i.e. dim from Friday noon all
+  through SOD Monday 7:30 a.m. (i.e. dim from Friday noon all
   weekend; weekday evenings dim from 4:00 p.m. EOD to 7:30 a.m.).
+- **Dimming window (home):** starts at 9:00 p.m., through 6:00 a.m.,
+  7 days a week.  
