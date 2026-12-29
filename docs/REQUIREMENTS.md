@@ -198,3 +198,9 @@ uptime), restart, factory reset, scene preview.
 - Dimming window (work) ends SOD Monday 7:30 a.m. (bright from 7:30,
   SOD scene at 8:00).
 - Dimming window (home): 9:00 p.m.–6:00 a.m., 7 days a week.
+- **LDR divider wiring:** 3.3 V -> LDR -> GPIO 10 node -> 10 kΩ -> GND,
+  so ADC voltage rises with light. Expected node voltage: ~2.75 V
+  bright classroom (LDR ~2 kΩ), ~1.65 V lit room (~10 kΩ),
+  0.30–0.55 V at 10 lux (50–100 kΩ), ~0.03 V dark (~1 MΩ). Node
+  never exceeds 3.3 V. Optional 100 nF from GPIO 10 to GND for
+  noise smoothing. ADC attenuation 11 dB for full 3.3 V range.
