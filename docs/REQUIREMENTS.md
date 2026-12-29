@@ -172,3 +172,29 @@ uptime), restart, factory reset, scene preview.
   weekend; weekday evenings dim from 4:00 p.m. EOD to 7:30 a.m.).
 - **Dimming window (home):** starts at 9:00 p.m., through 6:00 a.m.,
   7 days a week.  
+
+## Decisions (2026-12-29, Greg, round 2)
+
+- LDR pin candidates GPIO 3 and 10. **Use GPIO 10** (ADC1): GPIO 3 is
+  a strapping pin (JTAG signal source select) whose boot-time level
+  matters; a divider hanging on it is asking for a weird boot. GPIO 10
+  has no strapping role.
+- One binary for both clocks, profile in NVS. Confirmed.
+- Update check-and-apply at 2:00 a.m. daily.
+- ArduinoOTA bench fallback: yes, from AP mode — join the clock's AP
+  and upload to 192.168.4.1 (the demo's `esp32-s3-ota` env pattern).
+  On the home clock it also works over the LAN via mDNS hostname.
+- Release process: Greg builds locally and pushes. Version numbering:
+  semantic `vMAJOR.MINOR.PATCH` (e.g. `v1.0.0` first release,
+  `v1.1.0` new feature, `v1.1.1` fix). The version string is compiled
+  in (`FIRMWARE_VERSION`), the GitHub Release tag matches it exactly,
+  and the release asset is always named `firmware.bin`. The clock
+  compares its compiled version against the latest release tag and
+  updates only if the tag is newer. Never reuse or move a tag.
+- Second panel proven; all hardware present for second deployment.
+- Unsynced boot: after appropriate retry time, flashing 12:00, with
+  all cutscenes still available at approximate 15-minute intervals
+  (millis-based cadence, no day-gating since the day is unknown).
+- Dimming window (work) ends SOD Monday 7:30 a.m. (bright from 7:30,
+  SOD scene at 8:00).
+- Dimming window (home): 9:00 p.m.–6:00 a.m., 7 days a week.
