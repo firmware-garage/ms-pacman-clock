@@ -1,3 +1,5 @@
+Contents of this directory are here to make it easy to find assets for the final clock build
+
 # Ms. Pac-Man 64x32 HUB75 Cutscene & Clock Demo (ESP32-S3)
 
 A custom 64x32 RGB LED Matrix proof-of-concept and cutscene showcase inspired by Ms. Pac-Man, arcade kill screens, and shop/family humor. Built for **ESP32-S3 N16R8** using **PlatformIO** and **VS Code**.
