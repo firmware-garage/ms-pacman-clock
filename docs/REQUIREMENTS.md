@@ -211,3 +211,26 @@ uptime), restart, factory reset, scene preview.
   password change after setup is the real protection. (Alternative
   considered: derive default from MAC address; rejected for now in
   favor of a known default Greg controls.)
+
+## Decisions (2026-12-29, Greg, round 3)
+
+- Home SOD 7:00 a.m., EOD 5:00 p.m., 7 days a week.
+- Event priority: pinned events (SOD/EOD/Lunch Truce) win; random
+  quarter-hour cutscene is lowest priority and skips a colliding
+  slot without advancing the pool.
+- Random pool: all scenes except boot sequence, kill screen, SOD,
+  EOD, Lunch Truce; day-gated scenes (Monday/Friday/Weekend) enter
+  only on their days. No-repeat until pool exhausted.
+- Settings lockout: three failed password attempts closes the AP
+  until next power cycle.
+- mDNS hostname: `mspacman.local`.
+- Brightness fades over several seconds at SOD/EOD and on ambient
+  (LDR) changes. Brightness 15 verified visible with correct colors;
+  below 15 untested.
+- LDR limits adjustable in situ: live readout in settings, thresholds
+  stored in NVS.
+- Panel orientation flip option in setup menu.
+- No factory-reset beyond BOOT-hold password reset: forgotten
+  password + changed WiFi is still covered (reset password, next
+  boot's AP window changes WiFi). A menu factory-reset item remains
+  cheap insurance against corrupted NVS; include it in settings.
