@@ -204,3 +204,10 @@ uptime), restart, factory reset, scene preview.
   0.30–0.55 V at 10 lux (50–100 kΩ), ~0.03 V dark (~1 MΩ). Node
   never exceeds 3.3 V. Optional 100 nF from GPIO 10 to GND for
   noise smoothing. ADC attenuation 11 dB for full 3.3 V range.
+- **AP SSID / default password:** in `include/secrets.h`, gitignored,
+  with committed `include/secrets.example.h` template. Caveat: values
+  compile into the public release binary and are extractable, so they
+  are convenience defaults, not strong secrets. Per-clock settings
+  password change after setup is the real protection. (Alternative
+  considered: derive default from MAC address; rejected for now in
+  favor of a known default Greg controls.)

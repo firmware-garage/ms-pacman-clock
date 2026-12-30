@@ -69,3 +69,6 @@ Testing/
 
 # PlatformIO
 .pio/
+
+# Local secrets (see include/secrets.example.h)
+include/secrets.h
