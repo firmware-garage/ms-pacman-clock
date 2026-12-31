@@ -231,14 +231,32 @@ void drawBattery(int x, int y) {
   dma_display->fillRect(x, y + 2, 10, 8, C_GRAY);
   dma_display->drawFastHLine(x + 1, y + 4, 8, C_WHITE);
 }
-
-void drawStork(int x, int y, bool hasBundle) {
+/*
+void drawStork(int x, int y, bool hasBundle, bool flipX) {
   dma_display->drawFastHLine(x, y + 2, 4, C_ORANGE);
   dma_display->fillRect(x + 4, y + 1, 3, 3, C_WHITE);
   dma_display->fillRect(x + 6, y + 3, 5, 3, C_WHITE);
   dma_display->drawFastHLine(x + 6, y + 1, 4, C_CYAN);
   if (hasBundle) dma_display->fillCircle(x + 2, y + 6, 2, C_WHITE);
 }
+*/
+
+void drawStork(int x, int y, bool hasBundle, bool flipX) {
+  if (!flipX) {
+    dma_display->drawFastHLine(x, y + 2, 4, C_ORANGE);
+    dma_display->fillRect(x + 4, y + 1, 3, 3, C_WHITE);
+    dma_display->fillRect(x + 6, y + 3, 5, 3, C_WHITE);
+    dma_display->drawFastHLine(x + 6, y + 1, 4, C_CYAN);
+    if (hasBundle) dma_display->fillCircle(x + 2, y + 6, 2, C_WHITE);
+  } else {
+    dma_display->drawFastHLine(x + 7, y + 2, 4, C_ORANGE); // 11 - 0 - 4 = 7
+    dma_display->fillRect(x + 4, y + 1, 3, 3, C_WHITE);      // 11 - 4 - 3 = 4
+    dma_display->fillRect(x, y + 3, 5, 3, C_WHITE);          // 11 - 6 - 5 = 0
+    dma_display->drawFastHLine(x + 1, y + 1, 4, C_CYAN);     // 11 - 6 - 4 = 1
+    if (hasBundle) dma_display->fillCircle(x + 8, y + 6, 2, C_WHITE); // 10 - 2 = 8
+  }
+}
+
 
 void drawCherry(int x, int y) {
   dma_display->drawLine(x + 1, y + 3, x + 3, y, C_GREEN);
@@ -488,6 +506,7 @@ static void checkForUpdate() {
   otaInProgress = true;
   dma_display->clearScreen();
   drawSmallText(16, 8, "UPDATING", C_YELLOW);
+  dma_display->flipDMABuffer();
   if (!http.begin(client, url)) { otaInProgress = false; return; }
   if (http.GET() != 200) { http.end(); otaInProgress = false; return; }
   int len = http.getSize();
@@ -496,6 +515,7 @@ static void checkForUpdate() {
   http.end();
   if (Update.end() && Update.isFinished() && (len <= 0 || (int)written == len)) {
     drawSmallText(22, 12, "DONE!", C_GREEN);
+    dma_display->flipDMABuffer();
     delay(1000);
     ESP.restart();
   }
@@ -519,6 +539,7 @@ static void openAP(bool showOnPanel) {
     drawSmallText(2, 10, AP_SSID, C_YELLOW);
     drawSmallText(2, 18, AP_PASSWORD, C_WHITE);
     drawSmallText(2, 26, "192.168.4.1", C_GREEN);
+    dma_display->flipDMABuffer();
   }
 }
 
@@ -534,6 +555,9 @@ void setup() {
     A_PIN,B_PIN,C_PIN,D_PIN,E_PIN,LAT_PIN,OE_PIN,CLK_PIN};
   HUB75_I2S_CFG mx(PANEL_RES_X, PANEL_RES_Y, PANEL_CHAIN, pins);
   mx.clkphase = false;
+  mx.i2sspeed = HUB75_I2S_CFG::HZ_10M;
+  mx.min_refresh_rate = 120;
+  mx.double_buff = true;
   dma_display = new MatrixPanel_I2S_DMA(mx);
   dma_display->begin();
   dma_display->setBrightness8((uint8_t)curBright);
@@ -591,6 +615,7 @@ void loop() {
       bootHeldSince = 0;
       dma_display->clearScreen();
       drawSmallText(4, 12, "PW RESET", C_GREEN);
+      dma_display->flipDMABuffer();
       delay(1500);
     }
   } else bootHeldSince = 0;
@@ -639,5 +664,6 @@ void loop() {
   }
 
   renderScene(activeScene, now - sceneStartMs, SCENES[activeScene].durationMs);
+  dma_display->flipDMABuffer();
   delay(25);
 }

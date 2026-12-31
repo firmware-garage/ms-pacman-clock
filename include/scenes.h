@@ -17,7 +17,7 @@ void drawMinivan(int x, int y, uint16_t color, uint16_t windowColor = 0xFFFF);
 void drawCarTilted(int x, int y, uint16_t color, int frontLift, int rearLift);
 void drawCar(int x, int y, uint16_t color);
 void drawBattery(int x, int y);
-void drawStork(int x, int y, bool hasBundle);
+void drawStork(int x, int y, bool hasBundle, bool flipX = false);
 void drawCherry(int x, int y);
 void drawPretzel(int x, int y);
 void drawHeart(int x, int y);
@@ -95,7 +95,7 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
           char dbuf[12];
           snprintf(dbuf, sizeof(dbuf), "%s %s %d", DOW[clkWday % 7], MON[(clkMonth - 1) % 12], clkDay);
           int dw = (int)strlen(dbuf) * 4 - 1;
-          drawSmallText((64 - dw) / 2, 18, dbuf, C_CYAN);
+          drawSmallText((64 - dw) / 2, 17, dbuf, C_CYAN);
         }
       }
       for (int x = 1; x < 63; x += 2) dma_display->drawPixel(x, 23, C_BLUE);
@@ -199,7 +199,7 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       }
       break;
     }
-
+/*
     case 6: { // 4. Jr: Drone Delivery
       drawCornerClock();
       int dy = 3 + (int)(sin(p * PI) * 8);
@@ -213,7 +213,31 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       drawSmallText(0, 26, "OUT FOR DELIVERY", C_ORANGE);
       break;
     }
+*/
 
+    case 6: { // 4. Jr: Drone Delivery
+      drawCornerClock();
+      bool descending = (p < 0.5f);
+      float leg = descending ? (p * 2.0f) : ((p - 0.5f) * 2.0f);
+      int dy = descending
+        ? (3 + (int)(leg * 8))
+        : (11 - (int)(leg * 8));
+
+      // Drone rotors + frame
+      dma_display->drawFastHLine(25, dy, 5, C_WHITE);
+      dma_display->drawFastHLine(33, dy, 5, C_WHITE);
+      dma_display->drawFastHLine(27, dy + 1, 9, C_GRAY);
+      dma_display->drawFastVLine(31, dy + 1, 3, C_GRAY);
+
+      int jy = descending ? (dy + 4) : 15;
+      drawJunior(28, jy, chomp, false);
+      drawGhost(28, 17, C_RED);
+      drawSmallText(0, 26, "OUT FOR DELIVERY", C_ORANGE);
+      break;
+    }
+
+
+/*
     case 7: { // 5. Jr: Triplets Out Cold
       drawCornerClock();
       drawStork(36, 6, true);
@@ -226,12 +250,39 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       drawJunior(42, 23, chomp, true);
       break;
     }
+*/
+
+    case 7: { // 5. Jr: Triplets Out Cold
+      drawCornerClock();
+      // Parents dizzy/tilted on left
+      drawMsPacMan(6, 21, false, false, true);
+      drawMsPacMan(15, 22, false, false, false);
+
+      const int dropX[3] = {26, 34, 42};
+      float scaled = p * 3.0f;
+      int trip = min((int)scaled, 2);
+      float tp = scaled - trip; // 0.0 -> 1.0 within the current trip
+
+      bool inbound = (tp < 0.5f);
+      float leg = inbound ? (tp * 2.0f) : ((tp - 0.5f) * 2.0f);
+      int sx = inbound
+        ? (64 - (int)(leg * (64 - dropX[trip])))
+        : (dropX[trip] + (int)(leg * (64 - dropX[trip])));
+
+      drawStork(sx, 6, inbound, !inbound);
+
+      int delivered = trip + (inbound ? 0 : 1);
+      for (int i = 0; i < delivered; i++) {
+        drawJunior(dropX[i], 23, chomp, true);
+      }
+      break;
+    }
 
     case 8: { // 6. Jr: Stork Backordered
       drawCornerClock();
       int sx = 46 - (int)(p * 24);
-      drawStork(sx, 8, false);
-      drawSmallText(8, 19, "BACKORDERED", C_ORANGE);
+      drawStork(sx, 6, false);
+      drawSmallText(8, 17, "BACKORDER", C_ORANGE);
       drawMsPacMan(6, 24, false, false, true);
       drawMsPacMan(15, 24, false, false, false);
       break;
