@@ -140,6 +140,48 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
 
     case 2: { // 4:00 PM Level 256 Kill Screen
       if (p < 0.72f) {
+    int hr = clkSynced ? clkHour12 : 12;
+    char hbuf[4];
+      snprintf(hbuf, sizeof(hbuf), "%d:", hr);
+      int hlen = strlen(hbuf);
+      for (int i = 0; i < hlen; i++) {
+        drawBigChar(7 + i * 11, 1, hbuf[i], C_YELLOW);
+      }
+
+      static const char* DOW[] = {"SUN","MON","TUE","WED","THU","FRI","SAT"};
+      static const char* MON[] = {"JAN","FEB","MAR","APR","MAY","JUN",
+                                  "JUL","AUG","SEP","OCT","NOV","DEC"};
+      char dbuf[8];
+      if (clkSynced) {
+        snprintf(dbuf, sizeof(dbuf), "%s %s",
+                DOW[clkWday % 7], MON[(clkMonth - 1) % 12]);
+      } else {
+        snprintf(dbuf, sizeof(dbuf), "FRI NOV");
+      }
+      drawSmallText(12, 18, dbuf, C_CYAN);
+
+        for (int x = 1; x < 32; x += 2) dma_display->drawPixel(x, 23, C_BLUE);
+        drawSmallText(2, 25, "256", C_WHITE);
+        drawMsPacMan(18, 24, chomp);
+        randomSeed(256);
+        uint16_t gc[] = {C_YELLOW, C_CYAN, C_RED, C_PINK, C_WHITE, C_BLUE};
+        int maxCol = min(63, 33 + (int)(p * 60));
+        for (int gx = 32; gx < maxCol; gx += 2)
+          for (int gy = 1; gy < 31; gy += 2)
+            if (random(0, 10) > 3) dma_display->drawPixel(gx, gy, gc[random(0, 6)]);
+        if (p > 0.4f) {
+          drawGhost(42 + ((t / 250) % 6), 8, C_CYAN);
+          drawGhost(38, 22, C_RED);
+        }
+      } else {
+        for (int px = 4; px < 28; px += 4) dma_display->drawPixel(px, 4, C_PELLET);
+        drawSmallText(12, 14, "GAME OVER", C_RED);
+      }
+      break;
+    }
+/*
+    case 2: { // 4:00 PM Level 256 Kill Screen
+      if (p < 0.72f) {
         drawBigChar(7, 1, '4', C_YELLOW);
         drawBigChar(18, 1, ':', C_YELLOW);
         drawSmallText(12, 18, "FRI NOV", C_CYAN);
@@ -162,13 +204,13 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       }
       break;
     }
-
+*/
     case 3: { // 1. They Meet: Two Ms. Pac-Mans
       drawCornerClock();
       int lx = 10 + (int)(min(p * 1.4f, 1.0f) * 14);
       int rx = 46 - (int)(min(p * 1.4f, 1.0f) * 14);
       drawMsPacMan(lx, 20, chomp, false, true);
-      drawMsPacMan(rx, 20, chomp, true, p < 0.7f);
+      drawMsPacMan(rx, 20, chomp, true, true);
       if (p > 0.55f) drawHeart(29, 9);
       break;
     }
@@ -220,8 +262,8 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       bool descending = (p < 0.5f);
       float leg = descending ? (p * 2.0f) : ((p - 0.5f) * 2.0f);
       int dy = descending
-        ? (3 + (int)(leg * 8))
-        : (11 - (int)(leg * 8));
+        ? (-9 + (int)(leg * 17))
+        : (8 - (int)(leg * 17));
 
       // Drone rotors + frame
       dma_display->drawFastHLine(25, dy, 5, C_WHITE);
@@ -229,10 +271,14 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       dma_display->drawFastHLine(27, dy + 1, 9, C_GRAY);
       dma_display->drawFastVLine(31, dy + 1, 3, C_GRAY);
 
-      int jy = descending ? (dy + 4) : 15;
+      int jy = descending ? (dy + 4) : 12;
       drawJunior(28, jy, chomp, false);
-      drawGhost(28, 17, C_RED);
-      drawSmallText(0, 26, "OUT FOR DELIVERY", C_ORANGE);
+      drawGhost(27, 17, C_RED);
+      if ( p < 0.8f){
+        drawSmallText(0, 26, "OUT FOR DELIVERY", C_ORANGE);
+      } else {
+        drawSmallText(14, 26, "DELIVERED", C_ORANGE);
+      }
       break;
     }
 
@@ -256,7 +302,7 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       drawCornerClock();
       // Parents dizzy/tilted on left
       drawMsPacMan(6, 21, false, false, true);
-      drawMsPacMan(15, 22, false, false, false);
+      drawMsPacMan(15, 21, false, false, false);
 
       const int dropX[3] = {26, 34, 42};
       float scaled = p * 3.0f;
@@ -277,12 +323,25 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       }
       break;
     }
-
+/*
     case 8: { // 6. Jr: Stork Backordered
       drawCornerClock();
       int sx = 46 - (int)(p * 24);
       drawStork(sx, 6, false);
       drawSmallText(8, 17, "BACKORDER", C_ORANGE);
+      drawMsPacMan(6, 24, false, false, true);
+      drawMsPacMan(15, 24, false, false, false);
+      break;
+    }
+*/
+
+    case 8: { // 6. Jr: Stork Backordered
+      drawCornerClock();
+      int sx = 64 - (int)(p * 82);
+      drawStork(sx, 6, false);
+      if (p > 0.5f){
+        drawSmallText(27, 16, "BACKORDER", C_ORANGE);
+      }
       drawMsPacMan(6, 24, false, false, true);
       drawMsPacMan(15, 24, false, false, false);
       break;
@@ -300,10 +359,21 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
       drawGhost(47, 22, C_CYAN);
       break;
     }
-
+/*
     case 10: { // 8. Pac-Van Chases Ghosts
       drawCornerClock();
       int vx = (int)(p * 52) - 8;
+      drawMinivan(vx, 17, C_RED);
+      drawGhost(vx + 24, 21, C_BLUE);
+      drawGhost(vx + 33, 20, C_BLUE);
+      drawGhost(vx + 42, 22, C_BLUE);
+      break;
+    }
+*/
+
+    case 10: { // 8. Pac-Van Chases Ghosts
+      drawCornerClock();
+      int vx = (int)(p * 114) - 48;
       drawMinivan(vx, 17, C_RED);
       drawGhost(vx + 24, 21, C_BLUE);
       drawGhost(vx + 33, 20, C_BLUE);
@@ -467,12 +537,21 @@ inline void renderScene(int id, uint32_t t, uint32_t dur) {
 
     case 23: { // 21. Afternoon Coffee Refill
       drawCornerClock();
-      drawSmallText(2, 2, "REFILL", C_ORANGE);
+      drawSmallText(2, 2, "CAFFEINE", C_ORANGE);
+      drawSmallText(8, 10, "BREAK", C_ORANGE);
       // Coffee maker on right
       dma_display->fillRect(48, 17, 7, 10, C_GRAY);
       dma_display->fillRect(50, 21, 3, 4, C_BROWN);
       int ix = (p < 0.6f) ? (8 + (int)((p / 0.6f) * 32)) : (40 - (int)(((p - 0.6f) / 0.4f) * 48));
       drawGhost(ix, 20, C_CYAN);
+      if (p > 0.6f) {
+        dma_display->fillRect(ix - 3, 23, 3, 3, C_WHITE); // White coffee cup
+        dma_display->fillRect(50, 21, 3, 4, C_GRAY); // Coffee maker back to gray
+        int s = (t / 150) % 2;
+        dma_display->drawPixel(ix - 2 - s, 22, C_WHITE);
+        dma_display->drawPixel(ix - 1 - s, 21, C_WHITE);
+        dma_display->drawPixel(ix - 2 - s, 20, C_WHITE);
+      }
       break;
     }
 

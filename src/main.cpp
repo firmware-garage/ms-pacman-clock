@@ -151,9 +151,9 @@ void drawGhost(int x, int y, uint16_t bodyColor, bool shades) {
       if (SPRITE_GHOST[r] & (1 << (6 - c)))
         dma_display->drawPixel(x + c, y + r, bodyColor);
   if (shades) {
-    dma_display->drawFastHLine(x + 1, y + 2, 5, C_BLACK);
     dma_display->fillRect(x + 1, y + 2, 2, 2, C_BLACK);
     dma_display->fillRect(x + 4, y + 2, 2, 2, C_BLACK);
+    dma_display->drawFastHLine(x + 1, y + 2, 5, C_WHITE);
   } else {
     dma_display->drawPixel(x + 2, y + 2, C_WHITE);
     dma_display->drawPixel(x + 5, y + 2, C_WHITE);
@@ -178,13 +178,29 @@ void drawMsPacMan(int x, int y, bool mouthOpen, bool flipX, bool hasBow) {
     dma_display->drawPixel(bx + 2, y - 1, C_RED);
   }
 }
-
+/*
 void drawJunior(int x, int y, bool mouthOpen, bool hasPropeller) {
   const uint8_t* bmp = mouthOpen ? SPRITE_PAC_OPEN : SPRITE_PAC_CLOSED;
   for (int r = 1; r < 6; r++)
     for (int c = 1; c < 6; c++)
       if (bmp[r] & (1 << (6 - c)))
         dma_display->drawPixel(x + c - 1, y + r - 1, C_YELLOW);
+  if (hasPropeller) {
+    dma_display->drawPixel(x + 2, y - 1, C_BLUE);
+    dma_display->drawFastHLine(x + 1, y - 2, 3, C_CYAN);
+  }
+}
+*/
+
+void drawJunior(int x, int y, bool mouthOpen, bool hasPropeller) {
+  const uint8_t* bmp = mouthOpen ? SPRITE_PAC_OPEN : SPRITE_PAC_CLOSED;
+  for (int r = 1; r < 6; r++) {
+    for (int c = 1; c < 6; c++) {
+      if ((r == 1 || r == 5) && (c == 1 || c == 5)) continue;
+      if (bmp[r] & (1 << (6 - c)))
+        dma_display->drawPixel(x + c - 1, y + r - 1, C_YELLOW);
+    }
+  }
   if (hasPropeller) {
     dma_display->drawPixel(x + 2, y - 1, C_BLUE);
     dma_display->drawFastHLine(x + 1, y - 2, 3, C_CYAN);
